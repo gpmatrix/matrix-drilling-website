@@ -131,9 +131,9 @@ if (renderer) {
   new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
 
   const frame = (now) => {
-    requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!visible) return; time += dt;
-    cur += (target - cur) * Math.min(1, dt * 7); const p = cur;
-    panels.forEach((el, i) => { const on = p >= win[i][0] && p <= win[i][1]; el.classList.toggle('on', on); rail[i].classList.toggle('on', on); if (on) rail[i].setAttribute('aria-current', 'step'); else rail[i].removeAttribute('aria-current'); });
+    requestAnimationFrame(frame); const gap = (now - last) / 1000, dt = Math.min(0.05, gap); last = now; if (!visible) return; time += dt;
+    cur += (target - cur) * (1 - Math.exp(-7 * Math.min(1, gap))); const p = cur;
+    panels.forEach((el, i) => { const on = target >= win[i][0] && target <= win[i][1]; el.classList.toggle('on', on); rail[i].classList.toggle('on', on); if (on) rail[i].setAttribute('aria-current', 'step'); else rail[i].removeAttribute('aria-current'); });
     hint.classList.toggle('off', p > 0.05);
 
     const e = ss(0.2, 0.275, p) * (1 - ss(0.5, 0.565, p)); // exploded amount
